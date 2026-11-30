@@ -12,7 +12,6 @@ export default function HeroSection() {
           fill
           className="w-full h-full object-cover" 
           priority
-          style={{ transform: 'scaleX(-1)' }}
         />
       </div>
       
