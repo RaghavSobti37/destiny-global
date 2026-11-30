@@ -7,7 +7,7 @@ export default function HeroSection() {
       {/* Background Image with Overlay */}
       <div className="absolute inset-0">
         <Image 
-          src="/hero.jpeg" 
+          src="/hero-banner.jpeg" 
           alt="Hero background" 
           fill
           sizes="100vw"
