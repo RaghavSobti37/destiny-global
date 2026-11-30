@@ -10,7 +10,9 @@ export default function HeroSection() {
           src="/hero.jpeg" 
           alt="Hero background" 
           fill
-          className="w-full h-full object-cover" 
+          sizes="100vw"
+          quality={90}
+          className="w-full h-full object-cover"
           priority
         />
       </div>
