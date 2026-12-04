@@ -3,7 +3,7 @@ import Link from 'next/link'
 
 export default function HeroSection() {
   return (
-    <section className="relative h-screen md:h-auto md:min-h-[550px] bg-black text-white overflow-hidden flex items-center">
+    <section className="relative w-full md:aspect-video bg-black text-white overflow-hidden flex items-center">
       {/* Background Image with Overlay */}
       <div className="absolute inset-0">
         <Image 
@@ -12,7 +12,7 @@ export default function HeroSection() {
           fill
           sizes="100vw"
           quality={90}
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover md:object-contain md:object-right"
           priority
         />
       </div>
@@ -29,14 +29,15 @@ export default function HeroSection() {
           <div className="flex-1 min-w-0">
             <div className="max-w-4xl">
               {/* Main Heading */}
-              <h1 className="heading-hero text-3xl md:text-5xl lg:text-6xl mb-6 font-bold leading-tight text-white">
-                FROM INDIAN FARMS<br />
-                TO <span className="slight-italic" style={{ color: '#fcb040' }}>GLOBAL TABLES</span>
+              <h1 className="heading-hero mb-6 font-bold leading-tight text-white" style={{ fontSize: 'min(7vw, 56px)' }}>
+                <span className="whitespace-nowrap">FROM INDIAN FARMS TO</span><br />
+                <span className="slight-italic" style={{ color: '#fcb040' }}>GLOBAL TABLES</span>
               </h1>
               
               {/* Subtext */}
               <p className="text-base md:text-lg lg:text-xl mb-8 opacity-95">
-                Exporting Premium Indian Dehydrated Powders
+                Exporting Premium Indian<br />
+                Dehydrated Powders
               </p>
               
               {/* Buttons */}
