@@ -4,3 +4,6 @@ node_modules/
 .next/
 .env.local
 PRODUCT PHOTOS -20260602T073614Z-3-001/
+.env
+.env.*
+!.env.example

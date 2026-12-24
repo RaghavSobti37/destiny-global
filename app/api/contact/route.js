@@ -9,12 +9,58 @@ const transporter = nodemailer.createTransport({
   },
 })
 
+// Visitor input is placed inside the HTML email, so escape it, and cap field sizes.
+const escapeHtml = (value) =>
+  String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+const field = (value, max) => (typeof value === 'string' || typeof value === 'number' ? String(value).trim().slice(0, max) : '')
+const oneLine = (value) => String(value).replace(/[\r\n]+/g, ' ')
+
+// Best-effort per-instance throttle (no shared store): each post sends an email from the
+// site's Gmail account, so cap bursts from one client. Real visitors never hit it.
+const hits = new Map()
+function limited(key, max = 5, windowMs = 10 * 60 * 1000) {
+  const now = Date.now()
+  if (hits.size > 5000) for (const [k, v] of hits) if (v.reset <= now) hits.delete(k)
+  const entry = hits.get(key)
+  if (!entry || entry.reset <= now) {
+    hits.set(key, { count: 1, reset: now + windowMs })
+    return false
+  }
+  entry.count += 1
+  return entry.count > max
+}
+
 export async function POST(request) {
   try {
-    const { name, company, country, product, quantity, packaging, message } = await request.json()
+    const ip = request.headers.get('x-real-ip') || (request.headers.get('x-forwarded-for') || '').split(',')[0].trim()
+    if (limited(`ip:${ip}`)) {
+      return new Response(JSON.stringify({ error: 'Too many requests. Please try again later.' }), {
+        status: 429,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }
+
+    const body = (await request.json()) || {}
+    const raw = {
+      name: field(body.name, 120),
+      company: field(body.company, 160),
+      country: field(body.country, 120),
+      product: field(body.product, 200),
+      quantity: field(body.quantity, 120),
+      packaging: field(body.packaging, 200),
+      message: field(body.message, 5000),
+    }
+    const { name, company, country, product, quantity, packaging, message } = Object.fromEntries(
+      Object.entries(raw).map(([k, v]) => [k, escapeHtml(v)])
+    )
 
     // Validate required fields
-    if (!name || !company || !country || !product || !quantity || !packaging) {
+    if (!raw.name || !raw.company || !raw.country || !raw.product || !raw.quantity || !raw.packaging) {
       return new Response(JSON.stringify({ error: 'Missing required fields' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' },
@@ -25,8 +71,9 @@ export async function POST(request) {
     const mailData = {
       from: process.env.EMAIL_USER,
       to: 'raghavsobti37@gmail.com',
-      replyTo: name, // User's name as reply identifier
-      subject: `New Product Inquiry from ${company} - ${name}`,
+      // No replyTo: the form collects no email address, and a visitor-typed value
+      // here would set where replies go.
+      subject: oneLine(`New Product Inquiry from ${raw.company} - ${raw.name}`),
       html: `
         <!DOCTYPE html>
         <html lang="en">
